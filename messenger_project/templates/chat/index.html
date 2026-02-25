@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="chat-container">
+    <div class="sidebar">
+        <div class="welcome-section">
+            <h3>Добро пожаловать, {{ request.user.username }}!</h3>
+            <p>Выберите чат или создайте новый</p>
+        </div>
+        
+        <div class="rooms-list">
+            {% if rooms %}
+                {% for room in rooms %}
+                    <a href="{% url 'chat_room' room.id %}" class="room-item">
+                        <div class="room-avatar">
+                            {% for participant in room.participants.all %}
+                                {% if participant != request.user %}
+                                    {{ participant.username|first|upper }}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div class="room-info">
+                            <div class="room-name">
+                                {% for participant in room.participants.all %}
+                                    {% if participant != request.user %}
+                                        {{ participant.username }}
+                                    {% else %}
+                                        {% if forloop.last and room.participants.all|length == 1 %}
+                                            Чат с собой
+                                        {% endif %}
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <div class="last-message">
+                                {% with last_msg=room.messages.last %}
+                                    {% if last_msg %}
+                                        {% if last_msg.user == request.user %}
+                                            Вы: {{ last_msg.content|truncatechars:20 }}
+                                        {% else %}
+                                            {{ last_msg.content|truncatechars:20 }}
+                                        {% endif %}
+                                    {% else %}
+                                        Нет сообщений
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                    </a>
+                {% endfor %}
+            {% else %}
+                <div class="no-rooms">
+                    <p>У вас пока нет чатов</p>
+                    <p>Создайте новый чат, чтобы начать общение</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="chat-placeholder">
+        <div class="placeholder-content">
+            <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="1">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            <h2>Выберите чат</h2>
+            <p>Выберите существующий чат из списка или создайте новый</p>
+            <a href="{% url 'create_room' %}" class="create-room-btn">Создать новый чат</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

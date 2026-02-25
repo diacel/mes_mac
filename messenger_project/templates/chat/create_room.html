@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="create-room-container">
+    <div class="create-room-card">
+        <h1>Создать новый чат</h1>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="name">Название чата (необязательно):</label>
+                <input type="text" id="name" name="name" placeholder="Введите название чата">
+            </div>
+            
+            <div class="form-group">
+                <label for="other_user">Выберите собеседника:</label>
+                <select id="other_user" name="other_user">
+                    <option value="">-- Выберите пользователя --</option>
+                    {% for user in users %}
+                        <option value="{{ user.id }}">{{ user.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Создать чат</button>
+                <a href="{% url 'chat_rooms' %}" class="btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

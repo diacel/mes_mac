@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="chat-container">
+    <!-- Сайдбар слева -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>Мессенджер</h2>
+            <a href="{% url 'create_room' %}" class="new-chat-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                <span>Новый чат</span>
+            </a>
+        </div>
+        
+        <div class="rooms-list">
+            {% for r in request.user.chat_rooms.all %}
+                <a href="{% url 'chat_room' r.id %}" class="room-item {% if r.id == room.id %}active{% endif %}">
+                    <div class="room-avatar">
+                        {% with other_users=r.participants.all|dictsort:"username" %}
+                            {% for p in other_users %}
+                                {% if p != request.user %}
+                                    {{ p.username|first|upper }}
+                                {% endif %}
+                            {% endfor %}
+                        {% endwith %}
+                    </div>
+                    <div class="room-info">
+                        <div class="room-name">
+                            {% with other_users=r.participants.all|dictsort:"username" %}
+                                {% for p in other_users %}
+                                    {% if p != request.user %}
+                                        {{ p.username }}
+                                    {% endif %}
+                                {% endfor %}
+                            {% endwith %}
+                        </div>
+                        <div class="last-message">
+                            {% with last_msg=r.messages.last %}
+                                {% if last_msg %}
+                                    {% if last_msg.user == request.user %}
+                                        Вы: {{ last_msg.content|truncatechars:20 }}
+                                    {% else %}
+                                        {{ last_msg.content|truncatechars:20 }}
+                                    {% endif %}
+                                {% else %}
+                                    Нет сообщений
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Основная область чата -->
+    <div class="chat-area">
+        <div class="chat-header">
+            <div class="chat-user-info">
+                <div class="chat-avatar">
+                    {% with other_users=room.participants.all|dictsort:"username" %}
+                        {% for p in other_users %}
+                            {% if p != request.user %}
+                                {{ p.username|first|upper }}
+                            {% endif %}
+                        {% endfor %}
+                    {% endwith %}
+                </div>
+                <div>
+                    <h3>
+                        {% with other_users=room.participants.all|dictsort:"username" %}
+                            {% for p in other_users %}
+                                {% if p != request.user %}
+                                    {{ p.username }}
+                                {% endif %}
+                            {% endfor %}
+                        {% endwith %}
+                    </h3>
+                    <span class="online-status">онлайн</span>
+                </div>
+            </div>
+            <a href="{% url 'chat_rooms' %}" class="back-btn">← Все чаты</a>
+        </div>
+        
+        <div class="messages-container" id="messages-container">
+            {% for msg in messages %}
+                <div class="message {% if msg.user == request.user %}own-message{% endif %}">
+                    {% if msg.user != request.user %}
+                        <div class="message-sender">{{ msg.user.username }}</div>
+                    {% endif %}
+                    <div class="message-content">{{ msg.content }}</div>
+                    <div class="message-time">{{ msg.timestamp|time:"H:i" }}</div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="message-input-container">
+            <textarea 
+                id="message-input" 
+                placeholder="Написать сообщение..." 
+                rows="1"
+                autocomplete="off"
+            ></textarea>
+            <button id="send-button">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+{{ room.id|json_script:"room-id" }}
+{{ request.user.username|json_script:"current-username" }}
+{{ request.user.id|json_script:"current-user-id" }}
+
+{% load static %}
+<script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}
